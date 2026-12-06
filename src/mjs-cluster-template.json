@@ -519,6 +519,13 @@
                     ""
                   ]
                 },
+                {
+                  "Fn::If": [
+                    "UseSharedEFSStorage",
+                    { "Fn::Sub": "export EFS_MOUNT_TARGET_IP=${EFSMountTarget.IpAddress}" },
+                    ""
+                  ]
+                },
                 { "Fn::Sub": "export CLUSTER_LOG_LEVEL=${ClusterLogLevel}" },
                 { "Fn::Sub": "export HEADNODE_INSTANCE_TYPE=${HeadnodeInstanceType}" },
                 { "Fn::Sub": "export WORKERNODE_INSTANCE_TYPE=${WorkerInstanceType}" },
@@ -725,6 +732,13 @@
                     "Fn::If": [
                       "UseSharedEFSStorage",
                       { "Fn::Sub": "export EFS_FILE_SYSTEM_ID=${EFSFileSystem}" },
+                      ""
+                    ]
+                  },
+                  {
+                    "Fn::If": [
+                      "UseSharedEFSStorage",
+                      { "Fn::Sub": "export EFS_MOUNT_TARGET_IP=${EFSMountTarget.IpAddress}" },
                       ""
                     ]
                   },

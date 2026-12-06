@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 
-# Copyright 2024-2025 The MathWorks, Inc.
+# Copyright 2024-2026 The MathWorks, Inc.
 
 PS4='+ [\d \t] '
 set -x
 
-# Source the S3 helper functions
-source "/opt/mathworks/startup/reusable-helper-scripts/s3_helpers.sh"
+# Source the S3 and EFS helper functions
+MATHWORKS_REUSABLE_HELPERS_DIR="${MATHWORKS_REUSABLE_HELPERS_DIR:=/opt/mathworks/startup/reusable-helper-scripts}"
+source "${MATHWORKS_REUSABLE_HELPERS_DIR}/s3_helpers.sh"
+source "${MATHWORKS_REUSABLE_HELPERS_DIR}/efs_helpers.sh"
 
 # This script configures the shared storage
 # These paths will be owned by CLOUD_USER
@@ -17,46 +19,13 @@ S3_BUCKET=${S3_BUCKET}
 # Remove the 's3://' prefix to get just the bucket name
 BUCKET_NAME="${S3_BUCKET#s3://}"
 
-# Function to add a line to a file if it doesn't already exist
-add_line_if_not_exists() {
-    local line="$1"
-    local file="$2"
-    grep -qF -- "$line" "$file" || echo "$line" | sudo tee -a "$file"
-}
-
-# Function to mount EFS
-mount_efs() {
-    local mount_path="$1"
-    local fs_id="$2"
-    
-    if [[ ! $(mountpoint -q "$mount_path") ]]; then
-        echo "Mounting EFS $fs_id at $mount_path"
-        mkdir -p "$mount_path"
-        # Using EFS mount helper to mount the EFS with TLS encryption for data-in-transit.
-        # EFS can also be mounted with IAM authentication, refer the below resources for more details.
-        # https://docs.aws.amazon.com/efs/latest/ug/mounting-IAM-option.html
-        # https://docs.aws.amazon.com/efs/latest/ug/iam-access-control-nfs-efs.html
-        sudo mount -t efs -o tls,_netdev "$fs_id":/ "$mount_path"
-        sudo chown -R ${CLOUD_USER}:${CLOUD_USER} "$mount_path"
-
-        if [[ $? -eq 0 ]]; then
-            add_line_if_not_exists "$fs_id:/ $mount_path efs tls,_netdev 0 0" /etc/fstab
-        else
-            echo "Failed to mount EFS $fs_id at $mount_path"
-            return 1
-        fi
-    else
-        echo "EFS already mounted at $mount_path"
-    fi
-}
-
 # Setup shared storage on the headnode
 if [[ ${NODE_TYPE} == 'HEADNODE' ]]; then
     echo "Setting up shared storage on headnode"
 
     # Setup EFS if selected
     if [[ ${ENABLE_SHARED_FS} == 'EFS' ]] && [[ -n "${EFS_FILE_SYSTEM_ID}" ]]; then
-        mount_efs "$PERSISTED_MOUNT_PATH" "$EFS_FILE_SYSTEM_ID"
+        mount_efs "$PERSISTED_MOUNT_PATH" "$EFS_FILE_SYSTEM_ID" "$EFS_MOUNT_TARGET_IP" || exit 1
     fi
 
     # Setup EBS-based persisted storage
@@ -87,7 +56,7 @@ else
 
     # Mount persisted EFS if selected
     if [[ ${ENABLE_SHARED_FS} == 'EFS' ]] && [[ -n "${EFS_FILE_SYSTEM_ID}" ]]; then
-        mount_efs "$PERSISTED_MOUNT_PATH" "$EFS_FILE_SYSTEM_ID"
+        mount_efs "$PERSISTED_MOUNT_PATH" "$EFS_FILE_SYSTEM_ID" "$EFS_MOUNT_TARGET_IP" || exit 1
     fi
 
     # Mount persisted shared EBS from headnode
