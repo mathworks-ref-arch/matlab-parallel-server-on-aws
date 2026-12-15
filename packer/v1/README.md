@@ -46,12 +46,12 @@ To use the built image with a MathWorks CloudFormation template, see [Deploy Mac
 This section describes the complete Packer build process and the different options for launching the build.
 
 ### **Build-Time Variables**
-The [Packer template](https://github.mathworks.com/development/parallel-server-aws-refarch/tree/dev/packer/v1/build-parallel-server-ami.pkr.hcl) supports these build-time variables.
+The [Packer template](build-parallel-server-ami.pkr.hcl) supports these build-time variables.
 | Argument Name | Default Value | Description |
 |---|---|---|
 | [PRODUCTS](#customize-products-to-install)| MATLAB, MATLAB Parallel Server, and all available toolboxes | Products to install, specified as a list of product names separated by spaces. For example, `MATLAB Simulink MATLAB_Parallel_Server`.<br>MATLAB parallel server must be installed with MATLAB in order to deploy a parallel server cluster to the cloud. If no products are specified, the Packer build will install MATLAB with all available toolboxes. For more information, see [MATLAB Package Manager](https://github.com/mathworks-ref-arch/matlab-dockerfile/blob/main/MPM.md).|
 | [POLYSPACE_PRODUCTS](#customize-polyspace-products-to-install)| Polyspace® Bug Finder™ Server™ and Polyspace Code Prover™ Server™ | Polyspace products to install, specified as a list of product names separated by spaces. For example, `Polyspace_Bug_Finder_Server Polyspace_Code_Prover_Server`.<br/>If no products are specified, the Packer build will install Polyspace with Polyspace Bug Finder Server and Polyspace Code Prover Server. For more information, see [MATLAB Package Manager](https://github.com/mathworks-ref-arch/matlab-dockerfile/blob/main/MPM.md).|
-| SPKGS | List of Deep Learning Support Packages, specified in [release-config](https://github.mathworks.com/development/parallel-server-aws-refarch/tree/dev/packer/v1/release-config) | A list of support packages to install, specified as a list of support package names separated by spaces. For example, `Deep_Learning_Toolbox_Model_for_GoogLeNet_Network Deep_Learning_Toolbox_Model_for_ResNet-101_Network` |
+| SPKGS | List of Deep Learning Support Packages, specified in [release-config](release-config) | A list of support packages to install, specified as a list of support package names separated by spaces. For example, `Deep_Learning_Toolbox_Model_for_GoogLeNet_Network Deep_Learning_Toolbox_Model_for_ResNet-101_Network` |
 | BASE_AMI_NAME | Default AMI ID refers to ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server. | The base AMI upon which the image is built, defaults to an official Canonical® Ubuntu® image. |
 | VPC_ID | *unset* | VPC to assign to the Packer build instance. If no VPC is specified, the default VPC will be used.|
 | SUBNET_ID | *unset* | Subnet to assign to the Packer build instance. If no subnet is specified, the subnet with the most free IPv4 addresses will be used.|
@@ -59,7 +59,7 @@ The [Packer template](https://github.mathworks.com/development/parallel-server-a
 | AMI_TAGS | {Name="Packer Build", Build="MATLAB_Parallel_Server", Type="matlab-parallel-server-on-aws"} | Tags to add to the machine image.|
 
 For a full list of the variables used in the build, see the description fields in the
-[Packer template](https://github.mathworks.com/development/parallel-server-aws-refarch/tree/dev/packer/v1/build-parallel-server-ami.pkr.hcl).
+[Packer template](build-parallel-server-ami.pkr.hcl).
 
 
 
@@ -73,7 +73,7 @@ packer build -var="PRODUCTS=MATLAB MATLAB_Parallel_Server Deep_Learning_Toolbox"
 ```
 
 #### **Customize MATLAB Parallel Server Release to Install**
-To use an earlier MATLAB Parallel Server release, you must use one of the variable definition files in the [release-config](https://github.com/mathworks-ref-arch/matlab-parallel-server-on-aws/tree/master/packer/v1/release-config) folder. Although the files are available for MATLAB Parallel Server release R2021b and later, MathWorks recommends using MATLAB Parallel Server R2023a or later. This is because the Packer builds for earlier releases use Ubuntu 20.04, which is no longer supported by Canonical.
+To use an earlier MATLAB Parallel Server release, you must use one of the variable definition files in the [release-config](release-config) folder. Although the files are available for MATLAB Parallel Server release R2021b and later, MathWorks recommends using MATLAB Parallel Server R2023a or later. This is because the Packer builds for earlier releases use Ubuntu 20.04, which is no longer supported by Canonical.
 
 For example, install R2023a for MATLAB Parallel Server and all necessary and available toolboxes.
 ```bash
@@ -97,7 +97,7 @@ POLYSPACE_PRODUCTS = "Polyspace_Bug_Finder_Server Polyspace_Code_Prover_Server"
 ```
 
 To specify a MATLAB release using a variable definition file, modify the variable definition file
-in the [release-config](https://github.com/mathworks-ref-arch/matlab-parallel-server-on-aws/tree/master/packer/v1/release-config)
+in the [release-config](release-config)
 folder corresponding to the desired release.
 
 Save the variable definition file and include it in the Packer build command.
@@ -113,7 +113,7 @@ installing MATLAB Parallel Server and toolboxes on the image using [MATLAB Packa
 and cleaning up build leftovers (including bash history, SSH keys).
 
 For the full list of scripts that the Packer build executes during the build, see the `BUILD_SCRIPTS` parameter in the
-[Packer template](https://github.com/mathworks-ref-arch/matlab-parallel-server-on-aws/tree/master/packer/v1/build-parallel-server-ami.pkr.hcl).
+[Packer template](build-parallel-server-ami.pkr.hcl).
 The prebuilt images that MathWorks provides are built using these scripts as a base, and additionally have support packages installed.
 
 In addition to the build scripts above, the Packer build copies further scripts to the machine image,
@@ -126,7 +126,7 @@ and  setting up autoscaling scripts and cluster management scripts,
 among other utility tasks.
 
 For the full list of startup and runtime scripts, see the `STARTUP_SCRIPTS` and the `RUNTIME_SCRIPTS` parameters in the
-[Packer template](https://github.com/mathworks-ref-arch/matlab-parallel-server-on-aws/tree/master/packer/v1/build-parallel-server-ami.pkr.hcl).
+[Packer template](build-parallel-server-ami.pkr.hcl).
 
 
 ## Validate Packer Template
