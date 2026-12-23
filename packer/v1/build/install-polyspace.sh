@@ -5,6 +5,8 @@
 # Exit on any failure, treat unset substitution variables as errors
 set -euo pipefail
 
+source /var/tmp/config/matlab/load-build-env.sh
+
 # Install and setup mpm.
 # https://github.com/mathworks-ref-arch/matlab-dockerfile/blob/main/MPM.md
 sudo apt-get -qq install \
@@ -33,6 +35,7 @@ fi
 
 # Use mpm for installing Polyspace. The MPM executable is then deleted
 sudo TMPDIR="${TMP_DIR}" ./mpm install \
+  ${MPM_CALLER:+--caller="$MPM_CALLER"} \
   ${release_arguments} \
   ${source_arguments} \
   --destination="${POLYSPACE_ROOT}" \

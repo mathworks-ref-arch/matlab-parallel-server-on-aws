@@ -40,6 +40,7 @@ jobs:
       matlab_version: ${{ matrix.version }}
       refarch_type: ${{ vars.REFARCH_TYPE || 'ps-linux' }}
       packer_dir: ${{ vars.PACKER_DIR || './packer/v1' }}
+      mpm_caller_repository: mathworks-ref-arch/matlab-parallel-server-on-aws
       metatemplate_file_path: ${{ vars.METATEMPLATE_FILE_PATH || 'src/mjs-cluster-template.json' }}
       is_supplementary_build: ${{ vars.IS_SUPPLEMENTARY_BUILD != 'false' }}
       skip_build: ${{ vars.SKIP_BUILD == 'true' }}

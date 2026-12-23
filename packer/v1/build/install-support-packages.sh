@@ -13,6 +13,8 @@ if [[ ! -n $SPKGS ]]; then
      exit 0
 fi
 
+source /var/tmp/config/matlab/load-build-env.sh
+
 # Install and setup mpm.
 # https://github.com/mathworks-ref-arch/matlab-dockerfile/blob/main/MPM.md
 sudo apt-get -qq install \
@@ -49,6 +51,7 @@ SPKG_ROOT="${CLOUD_USER_HOME}/Documents/MATLAB/SupportPackages"
 sudo TMPDIR="${TMP_DIR}" \
   HOME=${CLOUD_USER_HOME} \
   ./mpm install \
+    ${MPM_CALLER:+--caller="$MPM_CALLER"} \
   ${release_arguments} \
   ${source_arguments} \
   --destination ${MATLAB_ROOT} \

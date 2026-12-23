@@ -5,6 +5,8 @@
 # Exit on any failure, treat unset substitution variables as errors
 set -euo pipefail
 
+source /var/tmp/config/matlab/load-build-env.sh
+
 LOCAL_USER=ubuntu
 
 # Create MATLAB Home directory in ~/Documents,
@@ -66,6 +68,7 @@ fi
 # The PRODUCTS variable should be a space separated list of products, with no surrounding quotes
 # Use quotes around the destination argument if it contains spaces
 sudo TMPDIR="${TMP_DIR}" ./mpm install \
+  ${MPM_CALLER:+--caller="$MPM_CALLER"} \
   ${doc_flag} \
   ${release_arguments} \
   ${source_arguments} \
